@@ -160,6 +160,9 @@ a { color: var(--accent); text-decoration: none; &:hover { text-decoration: unde
   --mat-table-row-item-label-text-color: var(--text-primary);
 }
 
+.mat-mdc-cell        { color: #F1F0FF !important; }
+.mat-mdc-header-cell { color: #9999BB !important; }
+
 .mat-mdc-header-row { border-bottom: 1px solid var(--border) !important; }
 .mat-mdc-row        { border-bottom: 1px solid var(--border) !important; &:hover { background: var(--bg-surface-3) !important; } }
 

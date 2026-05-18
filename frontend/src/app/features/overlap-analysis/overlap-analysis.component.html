@@ -5,15 +5,55 @@
       subtitle="See how much your mutual funds share the same stocks — and how diversified you really are.">
     </app-page-header>
     <button mat-stroked-button (click)="seedData()" [disabled]="isSeeding" class="seed-btn"
-            matTooltip="Load holdings data for 6 popular Indian mutual funds">
+            matTooltip="Load holdings data for popular Indian mutual funds">
       @if (isSeeding) { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon>cloud_download</mat-icon> }
       Load Fund Data
     </button>
   </div>
 
-  <!-- ── Fund Search ── -->
+  <!-- ── Your Portfolio Funds ── -->
+  <div class="section-card portfolio-section">
+    <h3 class="section-title">
+      Your Portfolio Mutual Funds
+      <span class="section-sub">Check 2 funds to compare their overlap</span>
+    </h3>
+
+    @if (isLoadingPortfolio) {
+      <div class="portfolio-loading">
+        <mat-spinner diameter="24"></mat-spinner>
+        <span>Loading your funds…</span>
+      </div>
+    } @else if (portfolioFunds.length === 0) {
+      <div class="portfolio-empty">
+        <mat-icon>account_balance_wallet</mat-icon>
+        <span>No mutual funds found in your portfolio. Import a CAS file or add funds manually, then come back to analyze overlap.</span>
+      </div>
+    } @else {
+      <div class="portfolio-fund-list">
+        @for (fund of portfolioFunds; track fund.id) {
+          <label class="portfolio-fund-item" [class.checked]="isChecked(fund)" [class.disabled]="isCheckboxDisabled(fund)">
+            <mat-checkbox
+              [checked]="isChecked(fund)"
+              [disabled]="isCheckboxDisabled(fund)"
+              (change)="togglePortfolioFund(fund)"
+              color="primary">
+            </mat-checkbox>
+            <div class="pf-info">
+              <span class="pf-name">{{ fund.fundName }}</span>
+              <span class="pf-code">{{ fund.schemeCode }}</span>
+            </div>
+          </label>
+        }
+      </div>
+      @if (selectedFunds.length === 1) {
+        <p class="hint-text">Select one more fund to enable analysis.</p>
+      }
+    }
+  </div>
+
+  <!-- ── Or Search Any Fund ── -->
   <div class="search-card">
-    <p class="search-hint">Select 2–5 mutual funds to compare their stock overlap.</p>
+    <p class="search-hint">Or search any mutual fund to add to the comparison.</p>
 
     <div class="search-row">
       <div class="search-wrap">
@@ -39,7 +79,7 @@
       </div>
 
       <button mat-raised-button color="primary" class="analyze-btn"
-              [disabled]="selectedFunds.length < 2 || isAnalyzing"
+              [disabled]="selectedFunds.length !== 2 || isAnalyzing"
               (click)="analyze()">
         @if (isAnalyzing) {
           <mat-spinner diameter="20"></mat-spinner>
@@ -60,10 +100,6 @@
           </div>
         }
       </div>
-    }
-
-    @if (selectedFunds.length < 2 && selectedFunds.length > 0) {
-      <p class="hint-text">Add at least one more fund to compare.</p>
     }
   </div>
 
@@ -90,7 +126,7 @@
             {{ result.diversificationLabel }}
           </div>
           <div class="score-sub">
-            {{ result.totalCommonStocks }} stocks overlap across all funds<br>
+            {{ result.totalCommonStocks }} stocks overlap across both funds<br>
             {{ result.totalUniqueStocks }} unique stocks total
           </div>
         </div>
@@ -110,31 +146,31 @@
     <!-- Pairwise overlap table -->
     <div class="section-card">
       <h3 class="section-title">Pairwise Overlap</h3>
-      <mat-table [dataSource]="result.pairwiseOverlaps" class="overlap-table">
-        <ng-container matColumnDef="fund1">
-          <mat-header-cell *matHeaderCellDef>Fund A</mat-header-cell>
-          <mat-cell *matCellDef="let p">{{ p.fund1Name.split('-')[0] }}</mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="fund2">
-          <mat-header-cell *matHeaderCellDef>Fund B</mat-header-cell>
-          <mat-cell *matCellDef="let p">{{ p.fund2Name.split('-')[0] }}</mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="overlap">
-          <mat-header-cell *matHeaderCellDef>Overlap %</mat-header-cell>
-          <mat-cell *matCellDef="let p">
-            <div class="overlap-bar-wrap">
-              <div class="overlap-bar" [style.width.%]="p.overlapPercent" [class.high]="p.overlapPercent > 40"></div>
-              <span>{{ p.overlapPercent }}%</span>
-            </div>
-          </mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="common">
-          <mat-header-cell *matHeaderCellDef>Common Stocks</mat-header-cell>
-          <mat-cell *matCellDef="let p">{{ p.commonStocks }}</mat-cell>
-        </ng-container>
-        <mat-header-row *matHeaderRowDef="['fund1','fund2','overlap','common']"></mat-header-row>
-        <mat-row *matRowDef="let row; columns: ['fund1','fund2','overlap','common'];"></mat-row>
-      </mat-table>
+      <table class="overlap-table">
+        <thead>
+          <tr>
+            <th>Fund A</th>
+            <th>Fund B</th>
+            <th>Overlap %</th>
+            <th>Common Stocks</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of result.pairwiseOverlaps; track p.fund1Code) {
+            <tr>
+              <td>{{ getFundName(p.fund1Code).split('-')[0] }}</td>
+              <td>{{ getFundName(p.fund2Code).split('-')[0] }}</td>
+              <td>
+                <div class="overlap-bar-wrap">
+                  <div class="overlap-bar" [style.width.%]="p.overlapPercent" [class.high]="p.overlapPercent > 40"></div>
+                  <span>{{ p.overlapPercent }}%</span>
+                </div>
+              </td>
+              <td>{{ p.commonStocks }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
 
     <!-- Bottom section: common holdings + sector chart -->
@@ -143,7 +179,7 @@
       <div class="section-card holdings-card">
         <h3 class="section-title">
           Common Holdings
-          <span class="section-sub">Stocks appearing in 2+ selected funds</span>
+          <span class="section-sub">Stocks appearing in both funds</span>
         </h3>
         @if (result.commonHoldings.length === 0) {
           <p class="no-overlap-msg">No common stocks found — excellent diversification!</p>

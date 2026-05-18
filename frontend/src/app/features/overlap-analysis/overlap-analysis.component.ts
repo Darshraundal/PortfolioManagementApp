@@ -3,9 +3,10 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs/operators';
 import { MfScheme, MfSchemeService } from '../../core/services/mf-scheme.service';
 import { OverlapResult, OverlapService, FundSummary } from '../../core/services/overlap.service';
+import { InvestmentService } from '../../core/services/investment.service';
+import { Investment } from '../../core/models/investment.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
-
-declare const ApexCharts: any;
+import ApexCharts from 'apexcharts';
 
 @Component({
   selector: 'app-overlap-analysis',
@@ -15,6 +16,10 @@ declare const ApexCharts: any;
 })
 export class OverlapAnalysisComponent implements OnInit, OnDestroy {
   @ViewChild('sectorChartEl') sectorChartEl!: ElementRef;
+
+  // Portfolio funds from user's investments
+  portfolioFunds: Investment[] = [];
+  isLoadingPortfolio = false;
 
   // Fund search state
   searchQuery = '';
@@ -38,10 +43,13 @@ export class OverlapAnalysisComponent implements OnInit, OnDestroy {
   constructor(
     private mfSchemeService: MfSchemeService,
     private overlapService: OverlapService,
+    private investmentService: InvestmentService,
     private snackBar: MatSnackBar
   ) {}
 
   ngOnInit(): void {
+    this.loadPortfolioFunds();
+
     this.searchInput$.pipe(
       debounceTime(300),
       distinctUntilChanged(),
@@ -57,13 +65,48 @@ export class OverlapAnalysisComponent implements OnInit, OnDestroy {
     });
   }
 
+  private loadPortfolioFunds(): void {
+    this.isLoadingPortfolio = true;
+    this.investmentService.getAll().subscribe({
+      next: (investments) => {
+        this.portfolioFunds = investments.filter(
+          i => i.assetType === 'MF' && !!i.schemeCode
+        );
+        this.isLoadingPortfolio = false;
+      },
+      error: () => { this.isLoadingPortfolio = false; }
+    });
+  }
+
+  isChecked(fund: Investment): boolean {
+    return this.selectedFunds.some(f => f.schemeCode === fund.schemeCode);
+  }
+
+  isCheckboxDisabled(fund: Investment): boolean {
+    return this.selectedFunds.length >= 2 && !this.isChecked(fund);
+  }
+
+  togglePortfolioFund(fund: Investment): void {
+    if (this.isChecked(fund)) {
+      this.selectedFunds = this.selectedFunds.filter(f => f.schemeCode !== fund.schemeCode);
+    } else {
+      if (this.selectedFunds.length >= 2) {
+        this.snackBar.open('Select exactly 2 funds to compare.', 'OK', { duration: 2500 });
+        return;
+      }
+      this.selectedFunds.push({ schemeCode: fund.schemeCode!, schemeName: fund.fundName });
+    }
+    this.result = null;
+    this.errorMsg = '';
+  }
+
   onSearchChange(): void {
     this.searchInput$.next(this.searchQuery);
   }
 
   selectFund(fund: MfScheme): void {
-    if (this.selectedFunds.length >= 5) {
-      this.snackBar.open('Maximum 5 funds allowed.', 'OK', { duration: 2500 });
+    if (this.selectedFunds.length >= 2) {
+      this.snackBar.open('Select exactly 2 funds to compare.', 'OK', { duration: 2500 });
       return;
     }
     if (!this.selectedFunds.some(f => f.schemeCode === fund.schemeCode)) {
@@ -97,7 +140,7 @@ export class OverlapAnalysisComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.isAnalyzing = false;
-        this.errorMsg = err?.error?.message || err?.error?.detail || 'Analysis failed. Try seeding fund data first.';
+        this.errorMsg = err?.error?.message || err?.error?.detail || 'Analysis failed. Holdings data may not be available for these funds yet.';
       }
     });
   }
@@ -117,11 +160,14 @@ export class OverlapAnalysisComponent implements OnInit, OnDestroy {
   }
 
   getFundName(code: string): string {
+    const fromSelected = this.selectedFunds.find(f => f.schemeCode === code);
+    if (fromSelected?.schemeName) return fromSelected.schemeName;
     return this.result?.funds.find(f => f.schemeCode === code)?.schemeName ?? code;
   }
 
   getFundShortName(fund: FundSummary): string {
-    const parts = fund.schemeName.split('-')[0].trim().split(' ');
+    const name = this.getFundName(fund.schemeCode);
+    const parts = name.split('-')[0].trim().split(' ');
     return parts.slice(0, 3).join(' ');
   }
 

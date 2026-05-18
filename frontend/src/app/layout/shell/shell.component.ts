@@ -14,7 +14,7 @@ export class ShellComponent {
     { label: 'Dashboard',        icon: 'dashboard',              route: '/dashboard' },
     { label: 'My Portfolio',     icon: 'account_balance_wallet', route: '/portfolio' },
     { label: 'Calculators',      icon: 'calculate',              route: '/calculators' },
-    { label: 'Overlap Analysis', icon: 'compare_arrows',         route: '/overlap-analysis', proOnly: true },
+    { label: 'Overlap Analysis', icon: 'compare_arrows',         route: '/overlap-analysis' },
     { label: 'AI Insights',      icon: 'auto_awesome',           route: '/ai-insights',      proOnly: true },
     { label: 'Subscription',     icon: 'workspace_premium',      route: '/subscription' },
   ];

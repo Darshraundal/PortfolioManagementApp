@@ -1,5 +1,80 @@
 .overlap-page { display: flex; flex-direction: column; gap: 20px; }
 
+// ── Portfolio Funds Section ─────────────────────────────
+.portfolio-section { }
+
+.portfolio-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9999BB;
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.portfolio-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9999BB;
+  font-size: 13px;
+  padding: 8px 0;
+
+  mat-icon { font-size: 20px; width: 20px; height: 20px; opacity: 0.5; flex-shrink: 0; }
+}
+
+.portfolio-fund-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.portfolio-fund-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background 0.15s, border-color 0.15s;
+  cursor: pointer;
+  color: #F1F0FF;
+
+  &:hover:not(.disabled) { background: rgba(255,255,255,0.04); }
+
+  &.checked {
+    background: rgba(124,110,248,0.08);
+    border-color: rgba(124,110,248,0.25);
+  }
+
+  &.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.pf-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #F1F0FF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-code {
+  font-size: 11px;
+  color: #55556A;
+  margin-top: 2px;
+}
+
 .page-top {
   display: flex;
   justify-content: space-between;
@@ -7,7 +82,7 @@
 
   .seed-btn {
     border-color: var(--border) !important;
-    color: var(--text-secondary) !important;
+    color: #9999BB !important;
     border-radius: 10px !important;
     font-weight: 600 !important;
     white-space: nowrap;
@@ -22,7 +97,7 @@
   padding: 20px;
 }
 
-.search-hint { color: var(--text-secondary); font-size: 13px; margin: 0 0 14px; }
+.search-hint { color: #9999BB; font-size: 13px; margin: 0 0 14px; }
 
 .search-row {
   display: flex;
@@ -59,8 +134,8 @@
   cursor: pointer;
   transition: background 0.15s;
   &:hover { background: rgba(255,255,255,0.05); }
-  .s-name { font-size: 13px; color: var(--text-primary); font-weight: 500; }
-  .s-house { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .s-name { font-size: 13px; color: #F1F0FF; font-weight: 500; }
+  .s-house { font-size: 11px; color: #9999BB; margin-top: 2px; }
 }
 
 .analyze-btn {
@@ -99,7 +174,7 @@
   }
 }
 
-.hint-text { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; }
+.hint-text { font-size: 12px; color: #9999BB; margin: 8px 0 0; }
 
 // ── Error ──────────────────────────────────────────────
 .error-banner {
@@ -145,10 +220,10 @@
 }
 
 .score-number { font-size: 28px; font-weight: 800; line-height: 1; }
-.score-label  { font-size: 11px; color: var(--text-muted); }
+.score-label  { font-size: 11px; color: #55556A; }
 
 .score-info { display: flex; flex-direction: column; gap: 6px; }
-.score-title { font-size: 13px; color: var(--text-secondary); }
+.score-title { font-size: 13px; color: #9999BB; }
 
 .score-badge {
   display: inline-block;
@@ -163,7 +238,7 @@
   &.badge-low      { background: rgba(248,113,113,0.15); color: #F87171; border: 1px solid rgba(248,113,113,0.3); }
 }
 
-.score-sub { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+.score-sub { font-size: 12px; color: #9999BB; line-height: 1.6; }
 
 .fund-summaries {
   flex: 1;
@@ -183,8 +258,8 @@
   gap: 4px;
   min-width: 160px;
 
-  .fs-name  { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-  .fs-count { font-size: 11px; color: var(--text-muted); }
+  .fs-name  { font-size: 13px; font-weight: 600; color: #F1F0FF; }
+  .fs-count { font-size: 11px; color: #9999BB; }
 }
 
 // ── Section Card ────────────────────────────────────────
@@ -199,7 +274,7 @@
 .section-title {
   font-size: 15px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #F1F0FF;
   margin: 0 0 16px;
   display: flex;
   align-items: baseline;
@@ -209,11 +284,33 @@
 .section-sub {
   font-size: 12px;
   font-weight: 400;
-  color: var(--text-muted);
+  color: #9999BB;
 }
 
 // ── Overlap Table ───────────────────────────────────────
-.overlap-table { width: 100%; background: transparent !important; }
+.overlap-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9999BB;
+    padding: 0 16px 12px 0;
+    border-bottom: 1px solid #2A2A3A;
+  }
+
+  td {
+    font-size: 13px;
+    color: #F1F0FF;
+    padding: 12px 16px 12px 0;
+    border-bottom: 1px solid #2A2A3A;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+}
 
 .overlap-bar-wrap {
   display: flex;
@@ -221,7 +318,7 @@
   gap: 10px;
   width: 180px;
 
-  span { font-size: 13px; font-weight: 600; color: var(--text-primary); min-width: 40px; }
+  span { font-size: 13px; font-weight: 600; color: #F1F0FF; min-width: 40px; }
 }
 
 .overlap-bar {
@@ -270,8 +367,8 @@
   flex-direction: column;
   flex: 1;
 
-  .h-name   { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-  .h-sector { font-size: 11px; color: var(--text-muted); }
+  .h-name   { font-size: 13px; font-weight: 600; color: #F1F0FF; }
+  .h-sector { font-size: 11px; color: #9999BB; }
 }
 
 .holding-weights {
@@ -290,5 +387,5 @@
   min-width: 36px;
   text-align: center;
 
-  &.zero { background: rgba(255,255,255,0.04); color: var(--text-muted); }
+  &.zero { background: rgba(255,255,255,0.04); color: #55556A; }
 }
