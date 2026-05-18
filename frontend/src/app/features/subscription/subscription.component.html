@@ -1,0 +1,139 @@
+<div class="subscription-page">
+  <app-page-header
+    title="Subscription"
+    subtitle="Manage your FolioTrack plan">
+  </app-page-header>
+
+  @if (isLoading) {
+    <div class="loading-center"><mat-spinner diameter="48"></mat-spinner></div>
+  } @else {
+    <!-- Success / Error banners -->
+    @if (successMessage) {
+      <div class="alert alert-success">
+        <mat-icon>check_circle</mat-icon>
+        <span>{{ successMessage }}</span>
+      </div>
+    }
+    @if (errorMessage) {
+      <div class="alert alert-error">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <!-- Current plan status card -->
+    <div class="current-plan-card">
+      <div class="plan-info">
+        <div class="plan-badge" [class.pro]="isPro">
+          <mat-icon>{{ isPro ? 'workspace_premium' : 'person' }}</mat-icon>
+          {{ isPro ? 'PRO' : 'FREE' }}
+        </div>
+        <div class="plan-details">
+          <span class="plan-label">Current plan</span>
+          @if (isPro && status?.endDate) {
+            <span class="plan-sub">Access until {{ endDateFormatted }}</span>
+          } @else {
+            <span class="plan-sub">Upgrade to unlock Overlap Analysis and AI Insights</span>
+          }
+        </div>
+      </div>
+
+      @if (isPro && status?.status !== 'CANCELLED') {
+        @if (!showCancelConfirm) {
+          <button mat-stroked-button color="warn" (click)="showCancelConfirm = true">
+            Cancel Subscription
+          </button>
+        } @else {
+          <div class="cancel-confirm">
+            <span>Cancel at end of billing period?</span>
+            <button mat-raised-button color="warn" [disabled]="isCancelling" (click)="cancelSubscription()">
+              @if (isCancelling) { <mat-spinner diameter="16"></mat-spinner> }
+              Yes, Cancel
+            </button>
+            <button mat-button (click)="showCancelConfirm = false">Keep PRO</button>
+          </div>
+        }
+      }
+      @if (isPro && status?.status === 'CANCELLED') {
+        <span class="cancelled-note">Cancelled — access until {{ endDateFormatted }}</span>
+      }
+    </div>
+
+    <!-- Pricing cards -->
+    <div class="pricing-grid">
+
+      <!-- FREE card -->
+      <div class="pricing-card" [class.current]="!isPro">
+        @if (!isPro) { <div class="current-chip">Current Plan</div> }
+        <div class="card-top">
+          <h2 class="plan-name">Free</h2>
+          <div class="plan-price">
+            <span class="price-amount">₹0</span>
+            <span class="price-period">forever</span>
+          </div>
+          <p class="plan-tagline">Everything you need to get started</p>
+        </div>
+
+        <ul class="feature-list">
+          @for (f of features; track f.label) {
+            <li [class.included]="f.free" [class.excluded]="!f.free">
+              <mat-icon>{{ f.free ? 'check_circle' : 'cancel' }}</mat-icon>
+              {{ f.label }}
+            </li>
+          }
+        </ul>
+
+        <button mat-stroked-button class="plan-btn" disabled>
+          {{ isPro ? 'Downgrade' : 'Current Plan' }}
+        </button>
+      </div>
+
+      <!-- PRO card -->
+      <div class="pricing-card pro-card" [class.current]="isPro">
+        <div class="popular-chip">Most Popular</div>
+        @if (isPro) { <div class="current-chip">Current Plan</div> }
+        <div class="card-top">
+          <h2 class="plan-name">PRO</h2>
+          <div class="plan-price">
+            <span class="price-amount">₹199</span>
+            <span class="price-period">/ month</span>
+          </div>
+          <p class="plan-tagline">Full access to all features</p>
+        </div>
+
+        <ul class="feature-list">
+          @for (f of features; track f.label) {
+            <li class="included">
+              <mat-icon>check_circle</mat-icon>
+              {{ f.label }}
+            </li>
+          }
+        </ul>
+
+        @if (!isPro) {
+          <button mat-raised-button color="primary" class="plan-btn subscribe-btn"
+                  [disabled]="isCreatingOrder"
+                  (click)="subscribeToPro()">
+            @if (isCreatingOrder) { <mat-spinner diameter="18"></mat-spinner> }
+            @if (!isCreatingOrder) { <mat-icon>workspace_premium</mat-icon> }
+            <span>{{ isCreatingOrder ? 'Preparing...' : 'Subscribe — ₹199/month' }}</span>
+          </button>
+        } @else {
+          <button mat-raised-button color="primary" class="plan-btn subscribe-btn"
+                  [disabled]="isCreatingOrder"
+                  (click)="subscribeToPro()">
+            @if (isCreatingOrder) { <mat-spinner diameter="18"></mat-spinner> }
+            @if (!isCreatingOrder) { <mat-icon>autorenew</mat-icon> }
+            <span>{{ isCreatingOrder ? 'Preparing...' : 'Renew — ₹199/month' }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Fine print -->
+    <p class="fine-print">
+      Payments are processed securely by Razorpay. Subscription is valid for 30 days from the date of payment.
+      No automatic renewal — you choose when to renew.
+    </p>
+  }
+</div>

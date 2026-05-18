@@ -1,0 +1,92 @@
+<div class="ai-insights">
+  <app-page-header
+    title="AI Insights"
+    subtitle="AI-powered portfolio observations — factual analysis, no financial advice">
+  </app-page-header>
+
+  <!-- FREE user gate -->
+  @if (!isPro) {
+    <div class="pro-gate">
+      <div class="pro-gate-card">
+        <mat-icon class="gate-icon">auto_awesome</mat-icon>
+        <h2>AI Insights is a PRO feature</h2>
+        <p>Upgrade to PRO to unlock AI-generated portfolio analysis, diversification tips, and overlap commentary powered by Google Gemini.</p>
+        <ul class="gate-list">
+          <li><mat-icon>check_circle</mat-icon> Portfolio composition summary</li>
+          <li><mat-icon>check_circle</mat-icon> Diversification analysis</li>
+          <li><mat-icon>check_circle</mat-icon> Mutual fund overlap commentary</li>
+          <li><mat-icon>check_circle</mat-icon> 50 insights per month</li>
+        </ul>
+        <button mat-raised-button color="primary" class="upgrade-btn" (click)="upgradeNow()">
+          <mat-icon>workspace_premium</mat-icon>
+          Upgrade to PRO — ₹199/month
+        </button>
+      </div>
+    </div>
+  } @else {
+    <!-- Usage meter -->
+    @if (usage) {
+      <div class="usage-bar-wrap">
+        <div class="usage-header">
+          <span class="usage-label">
+            <mat-icon class="usage-icon">bar_chart</mat-icon>
+            Insights used this month
+          </span>
+          <span class="usage-count" [class.limit-reached]="limitReached">
+            {{ usage.used }} / {{ usage.limit }}
+          </span>
+        </div>
+        <mat-progress-bar
+          [value]="usagePercent"
+          [color]="limitReached ? 'warn' : 'primary'">
+        </mat-progress-bar>
+        @if (limitReached) {
+          <span class="limit-msg">Monthly limit reached. Resets on the 1st of next month.</span>
+        }
+      </div>
+    }
+
+    <!-- Insight cards -->
+    <div class="cards-grid">
+      @for (card of cards; track card.type) {
+        <div class="insight-card">
+          <div class="card-header">
+            <div class="card-icon-wrap">
+              <mat-icon class="card-icon">{{ card.icon }}</mat-icon>
+            </div>
+            <div>
+              <h3 class="card-title">{{ card.title }}</h3>
+              <p class="card-desc">{{ card.description }}</p>
+            </div>
+          </div>
+
+          @if (card.result) {
+            <div class="insight-result">
+              <p class="result-text">{{ card.result.text }}</p>
+              <span class="result-meta">
+                Generated {{ card.result.generatedAt | date:'d MMM y, h:mm a' }}
+              </span>
+            </div>
+          }
+
+          @if (card.error) {
+            <div class="insight-error">
+              <mat-icon>error_outline</mat-icon>
+              <span>{{ card.error }}</span>
+            </div>
+          }
+
+          <button mat-raised-button
+                  color="primary"
+                  class="generate-btn"
+                  [disabled]="card.isLoading || limitReached"
+                  (click)="generate(card)">
+            @if (card.isLoading) { <mat-spinner diameter="16"></mat-spinner> }
+            @if (!card.isLoading) { <mat-icon>auto_awesome</mat-icon> }
+            <span>{{ card.isLoading ? 'Generating...' : (card.result ? 'Regenerate' : 'Generate Insight') }}</span>
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

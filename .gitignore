@@ -1,0 +1,28 @@
+# ===== Frontend (Angular) =====
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# ===== Backend (.NET) =====
+backend/**/bin/
+backend/**/obj/
+backend/**/*.user
+backend/PortfolioApp.API/appsettings.Development.json
+
+# ===== CAS Parser (Python) =====
+cas-parser-service/__pycache__/
+cas-parser-service/*.pyc
+cas-parser-service/.venv/
+cas-parser-service/venv/
+
+# ===== Secrets (never commit these) =====
+appsettings.Production.json
+*.env
+.env
+
+# ===== OS / Editor =====
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+*.suo
+*.swp

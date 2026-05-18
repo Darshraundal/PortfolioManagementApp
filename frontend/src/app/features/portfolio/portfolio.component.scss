@@ -1,0 +1,153 @@
+.portfolio-page { display: flex; flex-direction: column; gap: 20px; }
+
+.page-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.actions-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+
+  .add-btn {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+
+    .chevron { font-size: 20px; margin-left: 2px; }
+  }
+}
+
+.import-btn {
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-color: rgba(124, 110, 248, 0.4) !important;
+  color: #7C6EF8 !important;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+.menu-sub { opacity: 0.6; font-size: 11px; }
+
+.loading-center { display: flex; justify-content: center; padding: 80px 0; }
+
+.summary-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 0 4px;
+
+  .total { font-weight: 700; font-size: 15px; color: var(--accent); }
+}
+
+.table-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.investment-table {
+  width: 100%;
+  background: transparent !important;
+
+  .mat-column-fundName { flex: 2.5; min-width: 220px; }
+  .mat-column-actions  { flex: 0 0 48px; min-width: 48px; max-width: 48px; justify-content: center; }
+}
+
+.fund-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fund-name { font-weight: 600; color: var(--text-primary); font-size: 14px; }
+
+.type-chip {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+
+  &.type-mf    { background: rgba(124,110,248,0.15); color: #7C6EF8; border: 1px solid rgba(124,110,248,0.3); }
+  &.type-stock { background: rgba(74,222,128,0.12);  color: #4ADE80; border: 1px solid rgba(74,222,128,0.25); }
+  &.type-etf   { background: rgba(251,146,60,0.12);  color: #FB923C; border: 1px solid rgba(251,146,60,0.25); }
+}
+
+.delete-item { color: var(--red) !important; }
+
+.gain-positive { color: #4ADE80; }
+.gain-negative { color: #F87171; }
+
+.na { color: var(--text-muted); }
+
+.roi-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .roi-pct { font-weight: 700; font-size: 13px; }
+  .roi-gain { font-size: 11px; opacity: 0.85; }
+}
+
+.withdrawn-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 4px;
+  cursor: pointer;
+  user-select: none;
+
+  &:hover { opacity: 0.8; }
+
+  .withdrawn-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-secondary);
+
+    .w-icon { font-size: 18px; opacity: 0.7; }
+    .w-count {
+      background: var(--bg-elevated, rgba(255,255,255,0.06));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1px 8px;
+      font-size: 12px;
+    }
+  }
+
+  .w-chevron { color: var(--text-muted); }
+}
+
+.withdrawn-table-card { opacity: 0.75; }
+
+.w-amount-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.w-gain { font-size: 11px; color: #4ADE80; font-weight: 600; }
+.w-loss { font-size: 11px; color: #F87171; font-weight: 600; }
+
+.strip-right {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+
+  .gain { font-weight: 700; font-size: 14px; }
+}

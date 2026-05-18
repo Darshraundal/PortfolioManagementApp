@@ -1,0 +1,152 @@
+<div class="dashboard">
+
+  @if (isLoading) {
+    <div class="loading-center"><mat-spinner diameter="48"></mat-spinner></div>
+  } @else if (!summary || summary.totalFunds === 0) {
+    <app-empty-state
+      icon="account_balance_wallet"
+      title="No investments yet"
+      message="Go to My Portfolio to add your first investment.">
+    </app-empty-state>
+  } @else {
+
+    <!-- ── Hero Section ────────────────────────────────────────── -->
+    <div class="hero-card">
+      <!-- Decorative glow orbs -->
+      <div class="hero-orb hero-orb--purple"></div>
+      <div class="hero-orb hero-orb--cyan"></div>
+
+      <!-- Header -->
+      <div class="hero-header">
+        <div class="hero-header-left">
+          <span class="hero-eyebrow">My Portfolio</span>
+        </div>
+        <div class="hero-funds-badge">
+          <mat-icon>pie_chart</mat-icon>
+          {{ summary.totalFunds }} funds
+        </div>
+      </div>
+
+      @if (summary.totalCurrentValue != null) {
+        <!-- Main value + return split -->
+        <div class="hero-body">
+          <div class="hero-main">
+            <p class="hero-main-label">Current Portfolio Value</p>
+            <h1 class="hero-main-value">{{ summary.totalCurrentValue | indianCurrency }}</h1>
+          </div>
+          <div class="hero-return" [class.hero-return--gain]="summary.totalGain! >= 0" [class.hero-return--loss]="summary.totalGain! < 0">
+            <div class="hero-return-amount">
+              <mat-icon>{{ summary.totalGain! >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+              {{ summary.totalGain! >= 0 ? '+' : '' }}{{ summary.totalGain! | indianCurrency }}
+            </div>
+            <div class="hero-return-pct">
+              {{ summary.totalRoiPct! >= 0 ? '+' : '' }}{{ summary.totalRoiPct! | number:'1.2-2' }}% all-time return
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom stats strip -->
+        <div class="hero-strip">
+          <div class="hero-strip-stat">
+            <span class="hero-strip-label">Total Invested</span>
+            <span class="hero-strip-value">{{ summary.totalInvested | indianCurrency }}</span>
+          </div>
+          <div class="hero-strip-divider"></div>
+          <div class="hero-strip-stat">
+            <span class="hero-strip-label">Unrealised Gain</span>
+            <span class="hero-strip-value"
+              [class.gain]="summary.totalGain! >= 0"
+              [class.loss]="summary.totalGain! < 0">
+              {{ summary.totalGain! >= 0 ? '+' : '' }}{{ summary.totalGain! | indianCurrency }}
+            </span>
+          </div>
+          <div class="hero-strip-divider"></div>
+          <div class="hero-strip-stat">
+            <span class="hero-strip-label">Largest Fund</span>
+            <span class="hero-strip-value">{{ summary.largestInvestment | indianCurrency }}</span>
+          </div>
+        </div>
+
+      } @else {
+        <!-- No NAV data — show invested only -->
+        <div class="hero-body">
+          <div class="hero-main">
+            <p class="hero-main-label">Total Invested</p>
+            <h1 class="hero-main-value">{{ summary.totalInvested | indianCurrency }}</h1>
+          </div>
+          <div class="hero-no-nav">
+            <mat-icon>info_outline</mat-icon>
+            Live NAV data unavailable
+          </div>
+        </div>
+
+        <div class="hero-strip">
+          <div class="hero-strip-stat">
+            <span class="hero-strip-label">No. of Funds</span>
+            <span class="hero-strip-value">{{ summary.totalFunds }}</span>
+          </div>
+          <div class="hero-strip-divider"></div>
+          <div class="hero-strip-stat">
+            <span class="hero-strip-label">Largest Fund</span>
+            <span class="hero-strip-value">{{ summary.largestInvestment | indianCurrency }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Charts Row: Asset Allocation + Stock Concentration ─── -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3 class="chart-title">Asset Allocation</h3>
+        <div #donutChartEl></div>
+      </div>
+
+      @if (summary.stockConcentration?.length) {
+        <div class="chart-card">
+          <h3 class="chart-title">Stocks Concentration</h3>
+          <div class="stock-list">
+            @for (stock of summary.stockConcentration; track stock.stockName) {
+              @if (stock.stockName !== 'Other stocks') {
+                <div class="stock-item">
+                  <span class="stock-name">{{ stock.stockName }}</span>
+                  <div class="stock-bar-wrap">
+                    <div class="stock-bar" [style.width]="getStockBarWidth(stock.percentage)"></div>
+                  </div>
+                  <span class="stock-pct">{{ stock.percentage | number:'1.2-2' }}%</span>
+                </div>
+              } @else {
+                <div class="other-stocks-row">
+                  <span>Other stocks</span>
+                  <span class="stock-pct">{{ stock.percentage | number:'1.2-2' }}%</span>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Sector Allocation ──────────────────────────────────── -->
+    @if (summary.sectorAllocation?.length) {
+      <div class="chart-card sector-card">
+        <h3 class="chart-title">Sector Allocation</h3>
+        <div class="sector-card-inner">
+          <div #sectorChartEl></div>
+          <div class="sector-list">
+            <div class="sector-list-header">
+              <span>Sectors</span>
+              <span>Allocation %</span>
+            </div>
+            @for (sector of summary.sectorAllocation; track sector.sector; let i = $index) {
+              <div class="sector-item">
+                <span class="sector-dot" [style.background]="getSectorColor(i)"></span>
+                <span class="sector-name">{{ sector.sector }}</span>
+                <span class="sector-pct">{{ sector.percentage | number:'1.2-2' }}%</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>

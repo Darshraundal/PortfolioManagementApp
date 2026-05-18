@@ -1,0 +1,315 @@
+<div class="calc-page">
+  <app-page-header
+    title="MF Calculators"
+    subtitle="Plan your investments with SIP, Lump Sum, Step-Up SIP, SWP, Goal Planner and XIRR.">
+  </app-page-header>
+
+  <mat-tab-group [selectedIndex]="selectedTab" (selectedTabChange)="onTabChange($event.index)"
+                 animationDuration="200ms" class="calc-tabs">
+
+    <!-- ═══════════════════════════════════════════════════════════ SIP -->
+    <mat-tab label="SIP">
+      <div class="calc-layout">
+        <div class="calc-inputs" [formGroup]="sipForm">
+          <h3 class="input-title">SIP Calculator</h3>
+          <p class="input-desc">Calculate the future value of your monthly Systematic Investment Plan.</p>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Monthly Investment (₹)</mat-label>
+            <input matInput type="number" formControlName="monthly">
+          </mat-form-field>
+
+          <div class="slider-group">
+            <span class="slider-label">Expected Return Rate</span>
+            <input type="range" min="1" max="30" step="0.5" formControlName="rate" class="calc-slider">
+            <span class="slider-val">{{ sipForm.get('rate')?.value }}% p.a.</span>
+          </div>
+
+          <div class="slider-group">
+            <span class="slider-label">Time Period</span>
+            <input type="range" min="1" max="40" formControlName="years" class="calc-slider">
+            <span class="slider-val">{{ sipForm.get('years')?.value }} years</span>
+          </div>
+        </div>
+
+        <div class="calc-result">
+          @if (sipResult) {
+            <div class="result-strip">
+              <div class="res-item">
+                <span class="res-label">Invested Amount</span>
+                <span class="res-val">{{ sipResult.invested | indianCurrency }}</span>
+              </div>
+              <div class="res-item accent">
+                <span class="res-label">Expected Returns</span>
+                <span class="res-val gain">{{ sipResult.returns | indianCurrency }}</span>
+              </div>
+              <div class="res-item highlight">
+                <span class="res-label">Total Value</span>
+                <span class="res-val">{{ sipResult.total | indianCurrency }}</span>
+              </div>
+            </div>
+            <div #sipChart class="chart-el"></div>
+          }
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ═══════════════════════════════════════════════════════ Lump Sum -->
+    <mat-tab label="Lump Sum">
+      <div class="calc-layout">
+        <div class="calc-inputs" [formGroup]="lsForm">
+          <h3 class="input-title">Lump Sum Calculator</h3>
+          <p class="input-desc">Calculate returns on a one-time investment.</p>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Total Investment (₹)</mat-label>
+            <input matInput type="number" formControlName="principal">
+          </mat-form-field>
+
+          <div class="slider-group">
+            <span class="slider-label">Expected Return Rate</span>
+            <input type="range" min="1" max="30" step="0.5" formControlName="rate" class="calc-slider">
+            <span class="slider-val">{{ lsForm.get('rate')?.value }}% p.a.</span>
+          </div>
+
+          <div class="slider-group">
+            <span class="slider-label">Time Period</span>
+            <input type="range" min="1" max="40" formControlName="years" class="calc-slider">
+            <span class="slider-val">{{ lsForm.get('years')?.value }} years</span>
+          </div>
+        </div>
+
+        <div class="calc-result">
+          @if (lsResult) {
+            <div class="result-strip">
+              <div class="res-item">
+                <span class="res-label">Invested Amount</span>
+                <span class="res-val">{{ lsResult.invested | indianCurrency }}</span>
+              </div>
+              <div class="res-item accent">
+                <span class="res-label">Expected Returns</span>
+                <span class="res-val gain">{{ lsResult.returns | indianCurrency }}</span>
+              </div>
+              <div class="res-item highlight">
+                <span class="res-label">Total Value</span>
+                <span class="res-val">{{ lsResult.total | indianCurrency }}</span>
+              </div>
+            </div>
+            <div #lsChart class="chart-el"></div>
+          }
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ═══════════════════════════════════════════════════ Step-Up SIP -->
+    <mat-tab label="Step-Up SIP">
+      <div class="calc-layout">
+        <div class="calc-inputs" [formGroup]="suForm">
+          <h3 class="input-title">Step-Up SIP Calculator</h3>
+          <p class="input-desc">Increase your SIP amount every year to grow wealth faster.</p>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Initial Monthly SIP (₹)</mat-label>
+            <input matInput type="number" formControlName="monthly">
+          </mat-form-field>
+
+          <div class="slider-group">
+            <span class="slider-label">Annual Step-Up</span>
+            <input type="range" min="0" max="50" formControlName="stepUp" class="calc-slider">
+            <span class="slider-val">{{ suForm.get('stepUp')?.value }}% / year</span>
+          </div>
+
+          <div class="slider-group">
+            <span class="slider-label">Expected Return Rate</span>
+            <input type="range" min="1" max="30" step="0.5" formControlName="rate" class="calc-slider">
+            <span class="slider-val">{{ suForm.get('rate')?.value }}% p.a.</span>
+          </div>
+
+          <div class="slider-group">
+            <span class="slider-label">Time Period</span>
+            <input type="range" min="1" max="30" formControlName="years" class="calc-slider">
+            <span class="slider-val">{{ suForm.get('years')?.value }} years</span>
+          </div>
+        </div>
+
+        <div class="calc-result">
+          @if (suResult) {
+            <div class="result-strip">
+              <div class="res-item">
+                <span class="res-label">Total Invested</span>
+                <span class="res-val">{{ suResult.invested | indianCurrency }}</span>
+              </div>
+              <div class="res-item accent">
+                <span class="res-label">Returns</span>
+                <span class="res-val gain">{{ suResult.returns | indianCurrency }}</span>
+              </div>
+              <div class="res-item highlight">
+                <span class="res-label">Step-Up Value</span>
+                <span class="res-val">{{ suResult.total | indianCurrency }}</span>
+              </div>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Regular SIP would give</span>
+              <span class="compare-val">{{ suResult.regularTotal | indianCurrency }}</span>
+              <span class="compare-diff gain">+{{ (suResult.total - suResult.regularTotal) | indianCurrency }} extra</span>
+            </div>
+            <div #suChart class="chart-el"></div>
+          }
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ══════════════════════════════════════════════════════════ SWP -->
+    <mat-tab label="SWP">
+      <div class="calc-layout">
+        <div class="calc-inputs" [formGroup]="swpForm">
+          <h3 class="input-title">SWP Calculator</h3>
+          <p class="input-desc">Systematic Withdrawal Plan — how long will your corpus last?</p>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Total Corpus (₹)</mat-label>
+            <input matInput type="number" formControlName="corpus">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Monthly Withdrawal (₹)</mat-label>
+            <input matInput type="number" formControlName="monthly">
+          </mat-form-field>
+
+          <div class="slider-group">
+            <span class="slider-label">Expected Return Rate</span>
+            <input type="range" min="0" max="20" step="0.5" formControlName="rate" class="calc-slider">
+            <span class="slider-val">{{ swpForm.get('rate')?.value }}% p.a.</span>
+          </div>
+        </div>
+
+        <div class="calc-result">
+          @if (swpResult) {
+            <div class="result-strip">
+              <div class="res-item">
+                <span class="res-label">Corpus Lasts</span>
+                <span class="res-val">{{ swpSummary() }}</span>
+              </div>
+              <div class="res-item accent">
+                <span class="res-label">Total Withdrawn</span>
+                <span class="res-val">{{ swpResult.totalWithdrawn | indianCurrency }}</span>
+              </div>
+              <div class="res-item">
+                <span class="res-label">Remaining Corpus</span>
+                <span class="res-val" [class.gain]="swpResult.remainingCorpus > 0">
+                  {{ swpResult.remainingCorpus | indianCurrency }}
+                </span>
+              </div>
+            </div>
+            <div #swpChart class="chart-el"></div>
+          }
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ════════════════════════════════════════════════ Goal Planner -->
+    <mat-tab label="Goal Planner">
+      <div class="calc-layout">
+        <div class="calc-inputs" [formGroup]="goalForm">
+          <h3 class="input-title">Goal Planner</h3>
+          <p class="input-desc">Know exactly how much SIP you need to reach your financial goal.</p>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Target Amount (₹)</mat-label>
+            <input matInput type="number" formControlName="target">
+          </mat-form-field>
+
+          <div class="slider-group">
+            <span class="slider-label">Expected Return Rate</span>
+            <input type="range" min="1" max="30" step="0.5" formControlName="rate" class="calc-slider">
+            <span class="slider-val">{{ goalForm.get('rate')?.value }}% p.a.</span>
+          </div>
+
+          <div class="slider-group">
+            <span class="slider-label">Time Horizon</span>
+            <input type="range" min="1" max="40" formControlName="years" class="calc-slider">
+            <span class="slider-val">{{ goalForm.get('years')?.value }} years</span>
+          </div>
+        </div>
+
+        <div class="calc-result">
+          @if (goalResult) {
+            <div class="big-result">
+              <span class="big-label">Monthly SIP Required</span>
+              <span class="big-number">{{ goalResult.monthlySip | indianCurrency }}</span>
+            </div>
+            <div class="result-strip">
+              <div class="res-item">
+                <span class="res-label">Total Investment</span>
+                <span class="res-val">{{ goalResult.totalInvestment | indianCurrency }}</span>
+              </div>
+              <div class="res-item accent">
+                <span class="res-label">Total Returns</span>
+                <span class="res-val gain">{{ goalResult.totalReturns | indianCurrency }}</span>
+              </div>
+            </div>
+            <div #goalChart class="chart-el"></div>
+          }
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ════════════════════════════════════════════════════ XIRR -->
+    <mat-tab label="XIRR">
+      <div class="calc-layout xirr-layout">
+        <div class="calc-inputs">
+          <h3 class="input-title">XIRR Calculator</h3>
+          <p class="input-desc">Annualised return on irregular cashflows. Negative = investment, positive = redemption.</p>
+
+          <div class="xirr-table" [formGroup]="xirrForm">
+            <div class="xirr-header">
+              <span>Date</span>
+              <span>Amount (₹)</span>
+              <span></span>
+            </div>
+            <ng-container formArrayName="rows">
+              @for (row of xirrRows.controls; track $index; let i = $index) {
+                <div class="xirr-row" [formGroupName]="i">
+                  <input type="date" formControlName="date" class="xirr-date-input">
+                  <input type="number" formControlName="amount" class="xirr-amount-input" placeholder="e.g. -50000">
+                  <button mat-icon-button (click)="removeXirrRow(i)" [disabled]="xirrRows.length <= 2" tabindex="-1">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              }
+            </ng-container>
+          </div>
+
+          <button mat-stroked-button (click)="addXirrRow()" class="add-row-btn">
+            <mat-icon>add</mat-icon> Add Row
+          </button>
+        </div>
+
+        <div class="calc-result xirr-result-panel">
+          @if (xirrResult) {
+            <div class="xirr-score-card">
+              <span class="xirr-label">Your XIRR</span>
+              <span class="xirr-value" [style.color]="xirrColor()">
+                {{ xirrResult.converged ? xirrResult.xirr + '%' : 'N/A' }}
+              </span>
+              <span class="xirr-sub">Annualised return on all cashflows</span>
+              @if (!xirrResult.converged) {
+                <p class="xirr-warn">Could not converge — ensure cashflows include at least one negative (investment) and one positive (redemption) value.</p>
+              }
+            </div>
+            <div class="xirr-guide">
+              <div class="guide-row"><span class="dot green"></span> Above 12% — Excellent</div>
+              <div class="guide-row"><span class="dot yellow"></span> 6–12% — Good</div>
+              <div class="guide-row"><span class="dot red"></span> Below 6% — Below inflation</div>
+            </div>
+          } @else {
+            <app-empty-state icon="functions" title="Enter your cashflows"
+              message="Add at least 2 rows with dates and amounts to compute XIRR.">
+            </app-empty-state>
+          }
+        </div>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

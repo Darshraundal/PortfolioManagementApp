@@ -1,0 +1,78 @@
+<h2 mat-dialog-title>Import CAS PDF</h2>
+
+<mat-dialog-content class="dialog-body">
+
+  <!-- Download guide -->
+  <div class="guide-box">
+    <mat-icon class="guide-icon">help_outline</mat-icon>
+    <div class="guide-content">
+      <p class="guide-title">How to download your statement</p>
+      <ol class="guide-steps">
+        <li>Visit <a href="https://www.camsonline.com/Investors/Statements/CAS-CAMS" target="_blank" rel="noopener noreferrer">CAMS&nbsp;<mat-icon class="ext-icon">open_in_new</mat-icon></a> or <a href="https://mfs.kfintech.com/investor/General/ConsolidatedAccountStatement" target="_blank" rel="noopener noreferrer">KFintech&nbsp;<mat-icon class="ext-icon">open_in_new</mat-icon></a>.</li>
+        <li>Enter your email / PAN and select the statement period.</li>
+        <li>Select statement type as <strong>Detailed</strong> (not Consolidated).</li>
+        <li>Set a <strong>password</strong> of your choice — you'll need it to import here.</li>
+        <li>Download the PDF and upload it below.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- File drop / click area -->
+  <div class="file-area" (click)="triggerFilePicker()" [class.has-file]="selectedFile">
+    @if (selectedFile) {
+      <mat-icon class="file-icon">picture_as_pdf</mat-icon>
+      <span class="file-name">{{ selectedFile.name }}</span>
+      <span class="file-size">{{ (selectedFile.size / 1024).toFixed(0) }} KB</span>
+    } @else {
+      <mat-icon class="upload-icon">upload_file</mat-icon>
+      <span class="upload-label">Click to select your CAS PDF</span>
+      <span class="upload-sub">Detailed statement from CAMS / KFintech</span>
+    }
+  </div>
+  <input #fileInput type="file" accept=".pdf" style="display:none" (change)="onFileSelected($event)">
+
+  <!-- Password field -->
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>PDF Password (if password-protected)</mat-label>
+    <input matInput
+           [type]="showPassword ? 'text' : 'password'"
+           [(ngModel)]="password"
+           placeholder="Password set during download"
+           autocomplete="off">
+    <button mat-icon-button matSuffix
+            type="button"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+      <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+    </button>
+  </mat-form-field>
+
+  <!-- Hint -->
+  <div class="hint-box">
+    <mat-icon class="hint-icon">lock</mat-icon>
+    <p class="hint-text">
+      Enter the <strong>password you set while downloading</strong> this PDF from the CAMS / KFintech portal.
+      This is <strong>not</strong> your PAN or login password — it's the custom password you chose at the time of download.
+    </p>
+  </div>
+
+  <!-- Error -->
+  @if (error) {
+    <div class="error-banner">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+  }
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()" [disabled]="isImporting">Cancel</button>
+  <button mat-raised-button color="primary"
+          [disabled]="!selectedFile || isImporting"
+          (click)="import()">
+    @if (isImporting) { <mat-spinner diameter="18"></mat-spinner> }
+    @if (!isImporting) { <mat-icon>upload_file</mat-icon> }
+    <span>{{ isImporting ? 'Importing...' : 'Import' }}</span>
+  </button>
+</mat-dialog-actions>

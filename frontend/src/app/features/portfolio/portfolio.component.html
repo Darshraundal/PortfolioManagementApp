@@ -1,0 +1,177 @@
+<div class="portfolio-page">
+  <div class="page-top">
+    <app-page-header title="My Portfolio" subtitle="Track all your investments in one place"></app-page-header>
+    <div class="actions-row">
+      <button mat-raised-button color="primary" [matMenuTriggerFor]="addMenu" class="add-btn">
+        <mat-icon>add</mat-icon> Add Investment <mat-icon class="chevron">arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #addMenu="matMenu">
+        <button mat-menu-item (click)="openAddDialog()">
+          <mat-icon>edit_note</mat-icon>
+          <span>Add Manually</span>
+        </button>
+      </mat-menu>
+      <button mat-stroked-button (click)="openCasImport()" class="import-btn">
+        <mat-icon>upload_file</mat-icon> Import CAS PDF
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="loading-center"><mat-spinner diameter="48"></mat-spinner></div>
+  } @else if (activeInvestments.length === 0 && withdrawnInvestments.length === 0) {
+    <app-empty-state
+      icon="account_balance_wallet"
+      title="No investments yet"
+      message="Click 'Add Investment' to manually add a holding, or import your CAS PDF to load all your mutual fund holdings at once.">
+    </app-empty-state>
+  } @else {
+    <!-- Summary strip -->
+    <div class="summary-strip">
+      <span>{{ activeInvestments.length }} investment{{ activeInvestments.length !== 1 ? 's' : '' }}</span>
+      <div class="strip-right">
+        <span class="total">Invested: {{ getTotalInvested() | indianCurrency }}</span>
+        @if (getTotalCurrentValue() !== null) {
+          <span class="total">Current: {{ getTotalCurrentValue()! | indianCurrency }}</span>
+          <span class="gain" [class.gain-positive]="getTotalGain()! >= 0" [class.gain-negative]="getTotalGain()! < 0">
+            {{ getTotalGain()! >= 0 ? '+' : '' }}{{ getTotalGain()! | indianCurrency }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <mat-table [dataSource]="activeInvestments" class="investment-table">
+
+        <ng-container matColumnDef="fundName">
+          <mat-header-cell *matHeaderCellDef>Fund / Stock</mat-header-cell>
+          <mat-cell *matCellDef="let inv">
+            <div class="fund-cell">
+              <span class="fund-name">{{ inv.fundName }}</span>
+              <span class="type-chip" [class]="'type-' + inv.assetType.toLowerCase()">{{ inv.assetType }}</span>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="amountInvested">
+          <mat-header-cell *matHeaderCellDef>Amount</mat-header-cell>
+          <mat-cell *matCellDef="let inv">
+            <strong>{{ inv.amountInvested | indianCurrency }}</strong>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="quantity">
+          <mat-header-cell *matHeaderCellDef>Units</mat-header-cell>
+          <mat-cell *matCellDef="let inv">{{ inv.quantity ?? '—' }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="currentValue">
+          <mat-header-cell *matHeaderCellDef>Current Value</mat-header-cell>
+          <mat-cell *matCellDef="let inv">
+            @if (inv.currentValue != null) {
+              {{ inv.currentValue | indianCurrency }}
+            } @else {
+              <span class="na">—</span>
+            }
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="roi">
+          <mat-header-cell *matHeaderCellDef>ROI</mat-header-cell>
+          <mat-cell *matCellDef="let inv">
+            @if (inv.roiPct != null) {
+              <div class="roi-cell">
+                <span class="roi-pct" [class.gain-positive]="inv.roiPct >= 0" [class.gain-negative]="inv.roiPct < 0">
+                  {{ inv.roiPct >= 0 ? '+' : '' }}{{ inv.roiPct | number:'1.2-2' }}%
+                </span>
+                <span class="roi-gain" [class.gain-positive]="inv.gain! >= 0" [class.gain-negative]="inv.gain! < 0">
+                  {{ inv.gain! >= 0 ? '+' : '' }}{{ inv.gain! | indianCurrency }}
+                </span>
+              </div>
+            } @else {
+              <span class="na">—</span>
+            }
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="purchaseDate">
+          <mat-header-cell *matHeaderCellDef>Purchase Date</mat-header-cell>
+          <mat-cell *matCellDef="let inv">{{ inv.purchaseDate }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <mat-header-cell *matHeaderCellDef></mat-header-cell>
+          <mat-cell *matCellDef="let inv">
+            <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Actions">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item (click)="openEditDialog(inv)">
+                <mat-icon>edit</mat-icon> Edit
+              </button>
+              <button mat-menu-item class="delete-item" (click)="confirmDelete(inv)">
+                <mat-icon>delete</mat-icon> Delete
+              </button>
+            </mat-menu>
+          </mat-cell>
+        </ng-container>
+
+        <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+        <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+      </mat-table>
+    </div>
+
+    <!-- Withdrawn section -->
+    @if (withdrawnInvestments.length > 0) {
+      <div class="withdrawn-header" (click)="withdrawnExpanded = !withdrawnExpanded">
+        <div class="withdrawn-title">
+          <mat-icon class="w-icon">undo</mat-icon>
+          <span>Withdrawn</span>
+          <span class="w-count">{{ withdrawnInvestments.length }}</span>
+        </div>
+        <mat-icon class="w-chevron">{{ withdrawnExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </div>
+      @if (withdrawnExpanded) {
+        <div class="table-card withdrawn-table-card">
+          <mat-table [dataSource]="withdrawnInvestments" class="investment-table">
+
+            <ng-container matColumnDef="fundName">
+              <mat-header-cell *matHeaderCellDef>Fund / Stock</mat-header-cell>
+              <mat-cell *matCellDef="let inv">
+                <div class="fund-cell">
+                  <span class="fund-name">{{ inv.fundName }}</span>
+                  <span class="type-chip" [class]="'type-' + inv.assetType.toLowerCase()">{{ inv.assetType }}</span>
+                </div>
+              </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="amountInvested">
+              <mat-header-cell *matHeaderCellDef>Invested / Gain</mat-header-cell>
+              <mat-cell *matCellDef="let inv">
+                <div class="w-amount-cell">
+                  <span>{{ inv.amountInvested | indianCurrency }}</span>
+                  @if (inv.redemptionProceeds) {
+                    <span [class]="inv.realizedGain >= 0 ? 'w-gain' : 'w-loss'">
+                      {{ inv.realizedGain >= 0 ? '+' : '' }}{{ inv.realizedGain | indianCurrency }}
+                    </span>
+                  }
+                </div>
+              </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="purchaseDate">
+              <mat-header-cell *matHeaderCellDef>Withdrawal Date</mat-header-cell>
+              <mat-cell *matCellDef="let inv">
+                @if (inv.withdrawalDate) { {{ inv.withdrawalDate }} } @else { <span class="na">—</span> }
+              </mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="withdrawnColumns"></mat-header-row>
+            <mat-row *matRowDef="let row; columns: withdrawnColumns;"></mat-row>
+          </mat-table>
+        </div>
+      }
+    }
+  }
+</div>

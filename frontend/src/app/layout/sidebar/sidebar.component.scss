@@ -1,0 +1,104 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #1565C0;
+  color: white;
+  width: 240px;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+
+  .brand-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+    color: #A5D6A7;
+  }
+
+  .brand-name {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+}
+
+.nav-list {
+  flex: 1;
+  padding: 8px 0;
+
+  .nav-item {
+    color: rgba(255, 255, 255, 0.8) !important;
+    border-radius: 8px;
+    margin: 2px 8px;
+    height: 48px;
+
+    mat-icon {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    &.active-link {
+      background: rgba(255, 255, 255, 0.15) !important;
+      color: white !important;
+
+      mat-icon { color: #A5D6A7; }
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.1) !important;
+    }
+  }
+}
+
+.pro-chip {
+  font-size: 10px;
+  font-weight: 700;
+  background: #2E7D32;
+  color: white;
+  padding: 2px 7px;
+  border-radius: 10px;
+  margin-left: auto;
+}
+
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .user-details {
+      display: flex;
+      flex-direction: column;
+
+      .user-name {
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 150px;
+      }
+
+      .user-plan {
+        font-size: 11px;
+        color: #A5D6A7;
+        font-weight: 600;
+      }
+    }
+  }
+}

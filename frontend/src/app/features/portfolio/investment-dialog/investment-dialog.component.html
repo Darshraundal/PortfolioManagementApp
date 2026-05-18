@@ -1,0 +1,126 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit Investment' : 'Add Investment' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="dialog-form">
+
+    <div class="row-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Asset Type</mat-label>
+        <mat-select formControlName="assetType">
+          @for (type of assetTypes; track type) {
+            <mat-option [value]="type">{{ type }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Purchase Date</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="purchaseDate">
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        @if (form.get('purchaseDate')?.hasError('required') && form.get('purchaseDate')?.touched) {
+          <mat-error>Date is required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <!-- MF import status banner -->
+    @if (isMf) {
+      @if (!isFullyLoaded && !isImporting) {
+        <div class="import-banner">
+          <mat-icon class="banner-icon">library_books</mat-icon>
+          <div class="banner-text">
+            <span>{{ schemeCount > 0 ? schemeCount + ' fund names loaded.' : 'Fund names not loaded yet.' }}</span>
+            <span class="banner-sub">Load all 12,000+ AMFI fund names for better suggestions.</span>
+          </div>
+          <button mat-stroked-button (click)="importAllNames()" class="import-btn" type="button">
+            Load Fund Names
+          </button>
+        </div>
+      }
+      @if (isImporting) {
+        <div class="import-banner importing">
+          <mat-spinner diameter="18"></mat-spinner>
+          <span>Importing fund names from AMFI — this takes ~10 seconds...</span>
+        </div>
+      }
+      @if (isFullyLoaded) {
+        <div class="import-banner loaded">
+          <mat-icon class="banner-icon done">check_circle</mat-icon>
+          <span>{{ schemeCount.toLocaleString() }} fund names available — search below.</span>
+        </div>
+      }
+    }
+
+    <!-- Fund name with autocomplete -->
+    <div class="autocomplete-wrap">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ isMf ? 'Mutual Fund Name' : 'Stock / ETF Name' }}</mat-label>
+        <input matInput formControlName="fundName"
+               [placeholder]="isMf ? 'Type to search e.g. HDFC Mid Cap, Parag Parikh' : 'e.g. Reliance Industries'"
+               autocomplete="off">
+        @if (isSearching) {
+          <mat-spinner matSuffix diameter="18" style="margin-right:8px"></mat-spinner>
+        }
+        @if (form.get('fundName')?.hasError('required') && form.get('fundName')?.touched) {
+          <mat-error>Name is required</mat-error>
+        }
+      </mat-form-field>
+
+      @if (mfSuggestions.length > 0) {
+        <div class="suggestions-panel">
+          @for (s of mfSuggestions; track s.schemeCode) {
+            <div class="suggestion-item" (click)="selectScheme(s)">
+              <span class="s-name">{{ s.schemeName }}</span>
+              <span class="s-house">{{ s.fundHouse }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="row-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Amount Invested (₹)</mat-label>
+        <input matInput type="number" formControlName="amountInvested" placeholder="e.g. 10000">
+        @if (form.get('amountInvested')?.hasError('required') && form.get('amountInvested')?.touched) {
+          <mat-error>Amount is required</mat-error>
+        }
+        @if (form.get('amountInvested')?.hasError('min')) {
+          <mat-error>Must be greater than 0</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Units / Quantity (optional)</mat-label>
+        <input matInput type="number" formControlName="quantity" placeholder="e.g. 52.34">
+      </mat-form-field>
+    </div>
+
+    @if (isWithdrawn) {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Withdrawal Date</mat-label>
+        <input matInput [matDatepicker]="wPicker" formControlName="withdrawalDate">
+        <mat-datepicker-toggle matIconSuffix [for]="wPicker"></mat-datepicker-toggle>
+        <mat-datepicker #wPicker></mat-datepicker>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>ISIN (optional)</mat-label>
+      <input matInput formControlName="isin" placeholder="e.g. INF179K01VQ8">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Notes (optional)</mat-label>
+      <textarea matInput formControlName="notes" rows="2" placeholder="Any notes about this investment"></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="save()" [disabled]="form.invalid">
+    {{ isEdit ? 'Save Changes' : 'Add Investment' }}
+  </button>
+</mat-dialog-actions>

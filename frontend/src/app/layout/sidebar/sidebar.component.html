@@ -1,0 +1,31 @@
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <mat-icon class="brand-icon">trending_up</mat-icon>
+    <span class="brand-name">FolioTrack</span>
+  </div>
+
+  <mat-nav-list class="nav-list">
+    @for (item of navItems; track item.route) {
+      <a mat-list-item
+         [routerLink]="item.route"
+         routerLinkActive="active-link"
+         class="nav-item">
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <span matListItemTitle>{{ item.label }}</span>
+        @if (item.proOnly && !authService.isPro()) {
+          <span class="pro-chip">PRO</span>
+        }
+      </a>
+    }
+  </mat-nav-list>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <mat-icon>account_circle</mat-icon>
+      <div class="user-details">
+        <span class="user-name">{{ authService.getCurrentUser()?.fullName }}</span>
+        <span class="user-plan">{{ authService.getCurrentUser()?.subscriptionPlan }}</span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,51 @@
+<div class="app-shell">
+  <!-- ── Top Navbar ── -->
+  <nav class="topnav">
+    <div class="nav-brand" routerLink="/dashboard">
+      <span class="brand-icon">📈</span>
+      <span class="brand-name">FolioTrack</span>
+    </div>
+
+    <div class="nav-links">
+      @for (item of navItems; track item.route) {
+        <a class="nav-link"
+           [routerLink]="item.route"
+           routerLinkActive="active">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+          @if (item.proOnly && !authService.isPro()) {
+            <span class="pro-tag">PRO</span>
+          }
+        </a>
+      }
+    </div>
+
+    <div class="nav-right">
+      <div class="user-pill" [matMenuTriggerFor]="userMenu">
+        <div class="user-avatar">{{ authService.getCurrentUser()?.fullName?.charAt(0) | uppercase }}</div>
+        <span class="user-name">{{ authService.getCurrentUser()?.fullName }}</span>
+        <mat-icon class="chevron">expand_more</mat-icon>
+      </div>
+      <mat-menu #userMenu="matMenu" class="dark-menu">
+        <div class="menu-header">
+          <span class="menu-email">{{ authService.getCurrentUser()?.email }}</span>
+          <span class="menu-plan" [class.pro]="authService.isPro()">
+            {{ authService.getCurrentUser()?.subscriptionPlan }}
+          </span>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item routerLink="/subscription">
+          <mat-icon>workspace_premium</mat-icon> Subscription
+        </button>
+        <button mat-menu-item (click)="logout()" class="logout-item">
+          <mat-icon>logout</mat-icon> Logout
+        </button>
+      </mat-menu>
+    </div>
+  </nav>
+
+  <!-- ── Page Content ── -->
+  <main class="page-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
