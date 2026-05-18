@@ -46,11 +46,20 @@ public class AuthService
         if (user == null || !PasswordHelper.Verify(request.Password, user.PasswordHash))
             throw new UnauthorizedAccessException("Invalid email or password.");
 
-        // Downgrade to FREE if PRO subscription has expired
-        if (user.SubscriptionPlan == "PRO" && user.Subscription != null)
+        // Sync subscription plan from Subscriptions table
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        if (user.Subscription != null)
         {
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            if (user.Subscription.EndDate.HasValue && user.Subscription.EndDate.Value < today)
+            bool isActive = user.Subscription.Plan == "PRO"
+                && user.Subscription.Status == "ACTIVE"
+                && (!user.Subscription.EndDate.HasValue || user.Subscription.EndDate.Value >= today);
+
+            if (isActive && user.SubscriptionPlan != "PRO")
+            {
+                user.SubscriptionPlan = "PRO";
+                await _db.SaveChangesAsync();
+            }
+            else if (!isActive && user.SubscriptionPlan == "PRO")
             {
                 user.SubscriptionPlan = "FREE";
                 user.Subscription.Status = "EXPIRED";
