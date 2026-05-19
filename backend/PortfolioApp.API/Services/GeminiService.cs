@@ -10,6 +10,8 @@ public class GeminiService
     private readonly ILogger<GeminiService> _logger;
 
     private const string Model = "gemini-2.0-flash";
+    // Serializes all Gemini calls across requests to avoid simultaneous RPM bursts
+    private static readonly SemaphoreSlim _semaphore = new(1, 1);
     private const string SystemInstruction =
         "You are a portfolio analytics assistant for Indian retail investors. " +
         "Provide factual observations about the portfolio data only. " +
@@ -37,25 +39,81 @@ public class GeminiService
         };
 
         var json = JsonSerializer.Serialize(requestBody);
-        using var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-        var response = await _http.PostAsync(url, content);
+        // Wait up to 30 s for the semaphore; prevents concurrent Gemini calls that trigger 429
+        if (!await _semaphore.WaitAsync(TimeSpan.FromSeconds(30)))
+            throw new InvalidOperationException("Another insight is being generated. Please wait a moment and try again.");
 
-        if (!response.IsSuccessStatusCode)
+        int[] retryDelaysMs = [3000, 8000];
+        try
         {
-            var error = await response.Content.ReadAsStringAsync();
-            _logger.LogWarning("Gemini API error {Status}: {Error}", response.StatusCode, error);
-            throw new InvalidOperationException($"Gemini API returned {(int)response.StatusCode}.");
+            for (int attempt = 0; attempt <= retryDelaysMs.Length; attempt++)
+            {
+                using var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var response = await _http.PostAsync(url, content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseJson = await response.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(responseJson);
+                    return doc.RootElement
+                        .GetProperty("candidates")[0]
+                        .GetProperty("content")
+                        .GetProperty("parts")[0]
+                        .GetProperty("text")
+                        .GetString() ?? "No insight generated.";
+                }
+
+                var errorBody = await response.Content.ReadAsStringAsync();
+
+                if ((int)response.StatusCode == 429)
+                {
+                    var geminiMessage = ParseGeminiErrorMessage(errorBody);
+                    _logger.LogWarning("Gemini 429 (attempt {Attempt}/{Total}): {GeminiMessage}",
+                        attempt + 1, retryDelaysMs.Length + 1, geminiMessage);
+
+                    // Daily/monthly quota exhausted — retrying won't help
+                    if (geminiMessage.Contains("quota", StringComparison.OrdinalIgnoreCase) &&
+                        !geminiMessage.Contains("per minute", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("Gemini API daily quota has been exhausted. Please try again tomorrow or upgrade your Gemini API plan.");
+
+                    if (attempt < retryDelaysMs.Length)
+                    {
+                        var retryAfterMs = response.Headers.RetryAfter?.Delta?.TotalMilliseconds;
+                        var delay = retryAfterMs.HasValue ? (int)retryAfterMs.Value : retryDelaysMs[attempt];
+                        _logger.LogWarning("Rate-limited; retrying after {Delay}ms", delay);
+                        await Task.Delay(delay);
+                        continue;
+                    }
+
+                    throw new InvalidOperationException("The AI service is temporarily rate-limited. Please wait a minute and try again.");
+                }
+
+                _logger.LogWarning("Gemini API error {Status}: {Error}", response.StatusCode, errorBody);
+                throw new InvalidOperationException($"Gemini API returned {(int)response.StatusCode}.");
+            }
+        }
+        finally
+        {
+            _semaphore.Release();
         }
 
-        var responseJson = await response.Content.ReadAsStringAsync();
-        using var doc = JsonDocument.Parse(responseJson);
+        throw new InvalidOperationException("The AI service is temporarily rate-limited. Please wait a minute and try again.");
+    }
 
-        return doc.RootElement
-            .GetProperty("candidates")[0]
-            .GetProperty("content")
-            .GetProperty("parts")[0]
-            .GetProperty("text")
-            .GetString() ?? "No insight generated.";
+    private static string ParseGeminiErrorMessage(string errorBody)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(errorBody);
+            return doc.RootElement
+                .GetProperty("error")
+                .GetProperty("message")
+                .GetString() ?? errorBody;
+        }
+        catch
+        {
+            return errorBody;
+        }
     }
 }

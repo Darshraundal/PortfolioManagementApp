@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { AiInsightsService, AiInsightResult, AiUsage } from '../../core/services/ai-insights.service';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -19,9 +20,10 @@ interface InsightCard {
   templateUrl: './ai-insights.component.html',
   styleUrl: './ai-insights.component.scss'
 })
-export class AiInsightsComponent implements OnInit {
+export class AiInsightsComponent implements OnInit, OnDestroy {
   isPro: boolean;
   usage: AiUsage | null = null;
+  private destroy$ = new Subject<void>();
 
   cards: InsightCard[] = [
     {
@@ -67,12 +69,17 @@ export class AiInsightsComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   generate(card: InsightCard): void {
-    if (card.isLoading || this.limitReached) return;
+    if (card.isLoading || this.anyLoading || this.limitReached) return;
     card.isLoading = true;
     card.error = null;
 
-    this.aiService.generate(card.type).subscribe({
+    this.aiService.generate(card.type).pipe(takeUntil(this.destroy$)).subscribe({
       next: (result) => {
         card.result = result;
         card.isLoading = false;
@@ -83,6 +90,10 @@ export class AiInsightsComponent implements OnInit {
         card.isLoading = false;
       }
     });
+  }
+
+  get anyLoading(): boolean {
+    return this.cards.some(c => c.isLoading);
   }
 
   upgradeNow(): void {

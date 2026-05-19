@@ -79,7 +79,7 @@
           <button mat-raised-button
                   color="primary"
                   class="generate-btn"
-                  [disabled]="card.isLoading || limitReached"
+                  [disabled]="anyLoading || limitReached"
                   (click)="generate(card)">
             @if (card.isLoading) { <mat-spinner diameter="16"></mat-spinner> }
             @if (!card.isLoading) { <mat-icon>auto_awesome</mat-icon> }
